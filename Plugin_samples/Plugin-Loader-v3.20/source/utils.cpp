@@ -98,11 +98,6 @@ bool HookGame(UniquePtr<Hijacker> &hijacker, uint64_t alsr_b, const char* prx_pa
     return false;
   }
 
-  if (stuff.scePadReadState == 0) {
-    plugin_log("[HookGame] FAILED: scePadReadState introuvable dans libScePad.sprx");
-    return false;
-  }
-
   stuff.ASLR_Base = alsr_b;
   strncpy(stuff.prx_path, prx_path, sizeof(stuff.prx_path) - 1);
   stuff.prx_path[sizeof(stuff.prx_path) - 1] = '\0';
