@@ -48,8 +48,8 @@ extern "C" int sceSystemServiceGetAppId(const char *);
 extern "C" int sceSystemServiceLoadExec(const char *path, void* args);
 void sig_handler(int signo)
 {
-	printf_notification("the Itemzflow XML Patches plugin has crashed with signal %d", signo);
-	printBacktraceForCrash();
+	printf_notification("Itemzflow XML Patches plugin has crashed with signal %d", signo);
+	//printBacktraceForCrash();
     exit(-1);
 }
 
@@ -81,7 +81,7 @@ int main()
 
 	unlink("/data/etaHEN/cheat_plugin.log");
 
-	printf_notification("The Itemzflow XML Cheats plugin has started\n%s\nSpecial Thanks to illusion", BUILD_MSG);
+	printf_notification("Itemzflow MOD XML Cheats started\n%s", BUILD_MSG);
 	// remove this when it's possible to load elf into games at boot
 	pthread_t game_patch_thread_id = nullptr;
 	pthread_create(&game_patch_thread_id, nullptr, GamePatch_Thread, nullptr);
