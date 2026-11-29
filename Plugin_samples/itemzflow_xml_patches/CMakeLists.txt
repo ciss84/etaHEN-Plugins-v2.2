@@ -4,8 +4,8 @@ cmake_minimum_required (VERSION 3.20)
 set(basename "itemzflow_xml_patches")
 project(${basename} C CXX)
 
-set(PLUGIN_TITLE_ID "XMLS00006")
-set(PLUGIN_VERSION "1.06")
+set(PLUGIN_TITLE_ID "XMLS00010")
+set(PLUGIN_VERSION "1.10")
 
 # Language Standard Defaults
 set(CMAKE_C_STANDARD 17)

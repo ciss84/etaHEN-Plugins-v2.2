@@ -57,7 +57,7 @@ const uint8_t hex_lut[] = {
 
 __attribute__((noinline)) uint8_t *hexstrtochar2(const char *hexstr,size_t *size)
 {
-	if (!hexstr || *hexstr == '\0' || !size || *size < 0)
+	if (!hexstr || *hexstr == '\0' || !size)
 	{
 		return nullptr;
 	}
@@ -215,7 +215,7 @@ static uint32_t pattern_to_byte(const char *pattern, uint8_t *bytes)
 			{
 				++current;
 			}
-			bytes[count++] = -1;
+			bytes[count++] = 0xFF;
 		}
 		else
 		{
