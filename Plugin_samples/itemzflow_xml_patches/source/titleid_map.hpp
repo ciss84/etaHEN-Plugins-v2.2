@@ -31,7 +31,7 @@ struct TitleId {
 		static_assert(sizeof(Helper) == TITLEID_LENGTH);
 };
 
-constexpr TitleId operator"" _tid(const char *str, unsigned long len) {
+constexpr TitleId operator""_tid(const char *str, unsigned long len) {
 	TitleId tmp{};
 	// this will cause an error at compile time if the string is too long
 	// include the null terminator
