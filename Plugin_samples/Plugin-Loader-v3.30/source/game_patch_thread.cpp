@@ -16,17 +16,11 @@
 
 #include "game_patch_xml.hpp"
 
-#include <fcntl.h>
 #include <ps5/klog.h>
 #include <string>
 
-void write_log(const char *text) {
-  klog_printf("%s", text);
-  int fd = open("/data/etaHEN/cheat_plugin.log", O_WRONLY | O_CREAT | O_APPEND, 0777);
-  if (fd < 0) return;
-  write(fd, text, strlen(text));
-  close(fd);
-}
+// write_log is defined in utils.cpp → logs to /data/PluginLoader/PluginLoader.log
+extern void write_log(const char *text);
 
 void cheat_log(const char *fmt, ...) {
   char msg[0x1000]{};
