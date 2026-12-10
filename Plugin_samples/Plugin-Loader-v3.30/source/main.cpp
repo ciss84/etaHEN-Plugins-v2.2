@@ -4,11 +4,6 @@
 #include <string>
 #include <ps5/kernel.h>
 
-#include <pthread.h>
-// Forward declaration: xml_patches plugin merged
-void xml_patches_main();
-static void *xml_patches_thread_fn(void *) { xml_patches_main(); return nullptr; }
-
 #include <dirent.h>
 #include <stdarg.h>
 #include <sys/event.h>
@@ -29,7 +24,7 @@ static void *xml_patches_thread_fn(void *) { xml_patches_main(); return nullptr;
 // : le kernel reutilise parfois le pid presque immediatement et/ou le
 // process relance pas encore totalement stabilise (PLT table, sandbox) cote
 // kernel au moment ou le loader essaie deja de s'attacher dessus.
-#define RELAUNCH_COOLDOWN_SECONDS 3
+#define RELAUNCH_COOLDOWN_SECONDS 5
 
 typedef struct app_info {
     uint32_t app_id;
@@ -199,6 +194,8 @@ static char *try_mount_fakelib(const char *title_id, const char *sandbox_id)
 //  Wait for a process to exit (kqueue / EVFILT_PROC)
 // ─────────────────────────────────────────────────────────────────────────────
 
+static bool IsProcessRunning(pid_t pid);
+
 static void wait_for_pid_exit(pid_t pid)
 {
     int kq = kqueue();
@@ -210,19 +207,31 @@ static void wait_for_pid_exit(pid_t pid)
     if (kevent(kq, &kev, 1, nullptr, 0, nullptr) == -1) {
         plugin_log("[Wait] kevent registration failed for pid %d: %s", pid, strerror(errno));
         close(kq);
-        sleep(3);
+        // Fallback polling si kqueue echoue
+        for (int i = 0; i < 120 && IsProcessRunning(pid); i++)
+            sleep(1);
         return;
     }
 
     plugin_log("[Wait] Watching pid %d for exit...", pid);
     while (1) {
         struct kevent ev;
-        int nev = kevent(kq, nullptr, 0, &ev, 1, nullptr);
+        // Timeout 2 secondes par iteration - evite le blocage infini
+        struct timespec timeout = {2, 0};
+        int nev = kevent(kq, nullptr, 0, &ev, 1, &timeout);
         if (nev > 0 && (ev.fflags & NOTE_EXIT)) {
-            plugin_log("[Wait] pid %d exited", pid);
+            plugin_log("[Wait] pid %d exited (kqueue)", pid);
             break;
         }
-        if (nev < 0) break;
+        if (nev < 0) {
+            plugin_log("[Wait] kevent error: %s", strerror(errno));
+            break;
+        }
+        // nev == 0 = timeout -> verifier si process encore vivant
+        if (!IsProcessRunning(pid)) {
+            plugin_log("[Wait] pid %d no longer running (poll check)", pid);
+            break;
+        }
     }
     close(kq);
 }
@@ -249,11 +258,8 @@ static int cleanup_directory(const char *path)
         struct stat st;
         if (stat(full, &st) != 0) { result = -1; break; }
 
-        if (S_ISDIR(st.st_mode)) {
+        if (S_ISDIR(st.st_mode))
             if (cleanup_directory(full) != 0) { result = -1; break; }
-        } else {
-            if (unlink(full) != 0) { result = -1; break; }
-        }
     }
     closedir(d);
     if (result == 0) result = rmdir(path);
@@ -262,11 +268,26 @@ static int cleanup_directory(const char *path)
 
 static void cleanup_after_game(pid_t pid, const char *sandbox_id, char *fakelib_mount)
 {
+    // Attendre que le kernel libere vraiment le process
+    // (NOTE_EXIT arrive parfois avant la liberation complete des ressources)
+    for (int i = 0; i < 10 && IsProcessRunning(pid); i++) {
+        plugin_log("[Cleanup] Waiting for pid %d to fully die... (%d/10)", pid, i + 1);
+        usleep(500000);
+    }
+
     if (fakelib_mount) {
+        plugin_log("[Cleanup] Unmounting %s", fakelib_mount);
+        unmount(fakelib_mount, 0);
+        usleep(200000);
+        free(fakelib_mount);
+    }
+
+    if (sandbox_id && sandbox_id[0] != '\0') {
         char sandbox_app0[PATH_MAX];
         snprintf(sandbox_app0, sizeof(sandbox_app0),
                  "/mnt/sandbox/%s/app0", sandbox_id);
 
+        // Attendre que le systeme demontre le sandbox app0
         int wait_count = 0;
         struct stat st;
         while (stat(sandbox_app0, &st) == 0 && wait_count < 30) {
@@ -274,19 +295,14 @@ static void cleanup_after_game(pid_t pid, const char *sandbox_id, char *fakelib_
             wait_count++;
         }
 
-        plugin_log("[Cleanup] Unmounting %s", fakelib_mount);
-        unmount(fakelib_mount, 0);
-
         char sandbox_dir[PATH_MAX];
         snprintf(sandbox_dir, sizeof(sandbox_dir), "/mnt/sandbox/%s", sandbox_id);
         plugin_log("[Cleanup] Removing %s", sandbox_dir);
         if (cleanup_directory(sandbox_dir) == 0) {
             plugin_log("[Cleanup] Sandbox removed");
-            printf_notification("Sandbox %s cleaned up     ", sandbox_id);
         } else {
             plugin_log("[Cleanup] Failed to remove sandbox: %s", strerror(errno));
         }
-        free(fakelib_mount);
     }
 }
 
@@ -333,19 +349,46 @@ static void inject_into_game(pid_t pid, const char *title_id,
     plugin_log("Injecting into %s (pid %d)", title_id, pid);
     plugin_log("========================================");
 
+    // ── 0. DETECTION LSO ─────────────────────────────────────────────────
+    // PS4 BC (CUSA) : LSOPlugin.prx  -> suspension immediate
+    // PS5 natif (PPSA) : LSO-1.010.prx -> PAS de suspension immediate, timing normal
+    bool is_ps4_bc = (strncmp(title_id, "PPSA", 4) != 0);
+
+    bool is_lso = false;
+    for (const auto &prx : prx_list) {
+        if (strstr(prx.path.c_str(), "LSO") != nullptr) {
+            is_lso = true;
+            break;
+        }
+    }
+
+    // Suspension immediate uniquement pour GTA PS4 BC (CUSA)
+    // Pour PPSA: le timing normal fonctionne, pas besoin de suspendre ici
+    bool lso_early_suspend = is_lso && is_ps4_bc;
+
+    if (lso_early_suspend) {
+        plugin_log("========================================");
+        plugin_log("[LSO] GTA ONLINE PS4 BC DETECTED");
+        plugin_log("[LSO] Waiting 500ms then suspending pid %d", pid);
+        plugin_log("========================================");
+        usleep(500000);
+        sceKernelPrepareToSuspendProcess(pid);
+        sceKernelSuspendProcess(pid);
+        plugin_log("[LSO] Game frozen - safe to inject");
+    } else if (is_lso && !is_ps4_bc) {
+        plugin_log("[LSO] GTA ONLINE PS5 DETECTED - using normal timing");
+    }
+
     // ── 1. FAKELIB ────────────────────────────────────────────────────────
     char sandbox_id[32] = {};
     char *fakelib_mount = nullptr;
-
-    // Resoudre le sandbox_id pour tous les jeux (CUSA + PPSA)
-    resolve_sandbox_id(title_id, sandbox_id, sizeof(sandbox_id));
 
     auto fakelib_cfg  = config.fakelib_enabled.find(std::string(title_id));
     bool fakelib_wanted = (strncmp(title_id, "PPSA", 4) == 0) &&
                           (fakelib_cfg != config.fakelib_enabled.end() ? fakelib_cfg->second
                                                                        : config.default_fakelib);
 
-    if (fakelib_wanted && strlen(sandbox_id) > 0) {
+    if (fakelib_wanted && resolve_sandbox_id(title_id, sandbox_id, sizeof(sandbox_id))) {
         char fakelib_check[PATH_MAX];
         snprintf(fakelib_check, sizeof(fakelib_check),
                  "/mnt/sandbox/%s/app0/fakelib", sandbox_id);
@@ -365,49 +408,90 @@ static void inject_into_game(pid_t pid, const char *title_id,
     }
 
     // ── 2. Attente initialisation process ────────────────────────────────
-    plugin_log("[PLT] Waiting for process initialization...");
-    int alive = 0;
-    for (int i = 0; i < 10; i++) {
-        usleep(100000);
-        if (IsProcessRunning(pid)) alive++;
+    // Pour LSO PS4 BC: pas d'attente - jeu deja suspendu immediatement
+    // Pour PPSA (PS5): toujours attendre l'init normale
+    if (!lso_early_suspend) {
+        plugin_log("[PLT] Waiting for process initialization...");
+        int alive = 0;
+        for (int i = 0; i < 10; i++) {
+            usleep(500000);
+            if (IsProcessRunning(pid)) alive++;
+        }
+        plugin_log("[PLT] Process alive: %d/10 checks", alive);
+    } else {
+        plugin_log("[PLT] LSO PS4 mode: skipping init wait (already suspended)");
     }
-    plugin_log("[PLT] Process alive: %d/10 checks", alive);
 
     // ── 3. PLT Hook ───────────────────────────────────────────────────────
-    UniquePtr<Hijacker> hijacker = Hijacker::getHijacker(pid);
-    if (!hijacker) {
-        plugin_log("[PLT] First Hijacker attempt failed, retrying in 1s...");
-        sleep(1);
+    // Un quit+relaunch tres rapide peut livrer un Hijacker "valide" (pointeur
+    // non-null) alors que le mapping ELF du nouveau process n'est pas encore
+    // pret cote kernel (imagebase() == 0). Un cooldown fixe en amont ne
+    // garantit pas ca : on verifie ici l'etat reel au lieu de deviner un
+    // delai, avec une boucle bornee (pas d'attente infinie en cas de vrai
+    // probleme).
+    constexpr int kHijackerMaxAttempts = 8;
+    constexpr useconds_t kHijackerRetryDelayUs = 500000; // 500ms
+    UniquePtr<Hijacker> hijacker;
+    uint64_t text_base = 0;
+
+    for (int attempt = 1; attempt <= kHijackerMaxAttempts; attempt++) {
         hijacker = Hijacker::getHijacker(pid);
+        if (hijacker) {
+            text_base = hijacker->getEboot()->imagebase();
+            if (text_base != 0) {
+                plugin_log("[PLT] Hijacker ready on attempt %d/%d - text_base: 0x%llx",
+                           attempt, kHijackerMaxAttempts, text_base);
+                break;
+            }
+            plugin_log("[PLT] Hijacker attempt %d/%d: imagebase still 0 (process not fully mapped yet)",
+                       attempt, kHijackerMaxAttempts);
+            hijacker.reset();
+        } else {
+            plugin_log("[PLT] Hijacker attempt %d/%d failed", attempt, kHijackerMaxAttempts);
+        }
+
+        if (!IsProcessRunning(pid)) {
+            plugin_log("[PLT] pid %d exited while waiting for Hijacker, aborting hook", pid);
+            break;
+        }
+
+        if (attempt < kHijackerMaxAttempts)
+            usleep(kHijackerRetryDelayUs);
     }
 
     int success_count = 0;
     HookSession hook_session;
 
-    bool is_ps4_bc = (strncmp(title_id, "PPSA", 4) != 0);
     plugin_log("[PLT] Title %s detecte comme %s -> marges de delai %s",
                title_id, is_ps4_bc ? "PS4 BC" : "PS5 natif",
                is_ps4_bc ? "renforcees (x2)" : "normales");
 
-    if (hijacker) {
-        uint64_t text_base = hijacker->getEboot()->imagebase();
+    if (hijacker && text_base != 0) {
         plugin_log("[PLT] Hijacker OK - text_base: 0x%llx", text_base);
 
-        sceKernelPrepareToSuspendProcess(pid);
-        sceKernelSuspendProcess(pid);
-        //usleep(750000);
+        // Pour LSO PS4 BC: deja suspendu en etape 0, pas de re-suspension
+        // Pour PPSA et tout le reste: suspension normale
+        if (!lso_early_suspend) {
+            sceKernelPrepareToSuspendProcess(pid);
+            sceKernelSuspendProcess(pid);
+            usleep(500000);
+        } else {
+            plugin_log("[PLT] LSO PS4 mode: game already suspended (500ms deja attendu)");
+        }
 
-        bool is_gta5 = (strcmp(title_id, "CUSA00411") == 0 ||
-                strcmp(title_id, "CUSA00419") == 0);
-
-        usleep(is_gta5 ? 300000 : 750000);
-        
         for (const auto &prx : prx_list) {
-            plugin_log("[PLT] Injecting: %s (delay: %d frames)", prx.path.c_str(), prx.frame_delay);
+            // Pour LSO PS4 BC seulement: forcer frame_delay = 500
+            // PPSA utilise le frame_delay de la config
+            int effective_delay = prx.frame_delay;
+            if (lso_early_suspend) {
+                effective_delay = 1000;
+                plugin_log("[LSO PS4] Forcing frame_delay = 500 frames (~8s)");
+            }
+            plugin_log("[PLT] Injecting: %s (delay: %d frames)", prx.path.c_str(), effective_delay);
 
             uintptr_t stuff_addr = 0;
 
-            if (HookGame(hijacker, text_base, prx.path.c_str(), hook_session, false, prx.frame_delay, &stuff_addr)) {
+            if (HookGame(hijacker, text_base, prx.path.c_str(), hook_session, false, effective_delay, &stuff_addr)) {
                 plugin_log("[PLT] Hook OK: %s | stuff_addr: 0x%llx", prx.path.c_str(), stuff_addr);
                 success_count++;
                            
@@ -454,12 +538,7 @@ static void inject_into_game(pid_t pid, const char *title_id,
     plugin_log("[Wait] Waiting for game (pid %d) to exit...", pid);
     wait_for_pid_exit(pid);
 
-    if (fakelib_mount) {
-        cleanup_after_game(pid, sandbox_id, fakelib_mount);
-    } else if (strlen(sandbox_id) > 0) {   
-        plugin_log("[Cleanup] CUSA BC - sandbox %s cleaned up", sandbox_id);
-        printf_notification("Sandbox %s cleaned up     ", title_id);
-    }
+    cleanup_after_game(pid, sandbox_id, fakelib_mount);
 
     // ── 5. Cooldown anti quit+relaunch-trop-vite ──────────────────────────
     plugin_log("[Cooldown] Waiting %ds before accepting a relaunch...", RELAUNCH_COOLDOWN_SECONDS);
@@ -474,13 +553,8 @@ static void inject_into_game(pid_t pid, const char *title_id,
 
 int main()
 {
-    plugin_log("=== PRX LOADER v3.20 + BACKPORK ===");
-    // ── Launch xml_patches plugin in background thread ───────────────────
-    pthread_t xml_patches_tid = nullptr;
-    pthread_create(&xml_patches_tid, nullptr, xml_patches_thread_fn, nullptr);
-    plugin_log("[Merged] xml_patches thread launched");
-
-    //plugin_log("===SHADOWMOD BACKPORK LOADER v3.20===");    
+    plugin_log("=== PRX LOADER v3.08 + BACKPORK ===");
+    //plugin_log("===SHADOWMOD BACKPORK LOADER v3.08===");    
 
     payload_args_t *args = payload_get_args();
     kernel_base = args->kdata_base_addr;
@@ -536,8 +610,8 @@ int main()
         return -1;
     }
 
-    printf_notification("Prx-Loader FW: %x.%02x                      \nVer:3.20 By @84Ciss ", fw_major, fw_minor);
-    //printf_notification("ShadowMod FW: %x.%02x      \nVer:3.20 By @84Ciss ", fw_major, fw_minor);
+    printf_notification("Prx-Loader FW: %x.%02x                      \nVer:3.08 By @84Ciss ", fw_major, fw_minor);
+    //printf_notification("ShadowMod FW: %x.%02x      \nVer:3.08 By @84Ciss ", fw_major, fw_minor);
 
     plugin_log("Monitoring SceSysCore.elf (pid %d)...", syscore_pid);
 
@@ -585,15 +659,11 @@ int main()
 
                 char sid[32] = {};
                 char *fml = nullptr;
-
-                // Resoudre le sandbox AVANT que le jeu se ferme
-                resolve_sandbox_id(title_id, sid, sizeof(sid));
-
                 auto fml_cfg = config.fakelib_enabled.find(std::string(title_id));
                 bool fml_wanted = (strncmp(title_id, "PPSA", 4) == 0) &&
                                   (fml_cfg != config.fakelib_enabled.end() ? fml_cfg->second
                                                                            : config.default_fakelib);
-                if (fml_wanted && strlen(sid) > 0) {
+                if (fml_wanted && resolve_sandbox_id(title_id, sid, sizeof(sid))) {
                     char fakelib_check[PATH_MAX];
                     snprintf(fakelib_check, sizeof(fakelib_check),
                              "/mnt/sandbox/%s/app0/fakelib", sid);
@@ -607,19 +677,7 @@ int main()
                 pid_t game_pid = child_pid;
                 child_pid = -1;
                 wait_for_pid_exit(game_pid);
-                if (fml) {
-                    cleanup_after_game(game_pid, sid, fml);
-                } else if (strlen(sid) > 0) {
-                    char sandbox_dir[PATH_MAX];
-                    snprintf(sandbox_dir, sizeof(sandbox_dir), "/mnt/sandbox/%s", sid);
-                    plugin_log("[Cleanup] Removing sandbox %s", sandbox_dir);
-                    if (cleanup_directory(sandbox_dir) == 0) {
-                        plugin_log("[Cleanup] Sandbox removed");
-                        printf_notification("Sandbox %s cleaned up     ", sid);
-                    } else {
-                        plugin_log("[Cleanup] Failed to remove sandbox: %s", strerror(errno));
-                    }
-                }
+                cleanup_after_game(game_pid, sid, fml);
                 plugin_log("[Cooldown] Waiting %ds before accepting a relaunch...", RELAUNCH_COOLDOWN_SECONDS);
                 sleep(RELAUNCH_COOLDOWN_SECONDS);
                 continue;
