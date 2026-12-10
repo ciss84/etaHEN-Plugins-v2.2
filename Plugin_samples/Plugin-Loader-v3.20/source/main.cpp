@@ -391,7 +391,10 @@ static void inject_into_game(pid_t pid, const char *title_id,
             }
             plugin_log("[PLT] Hijacker attempt %d/%d: imagebase still 0 (process not fully mapped yet)",
                        attempt, kHijackerMaxAttempts);
-            hijacker.reset();
+            // Pas de .reset() : UniquePtr<Hijacker> n'expose pas cette methode.
+            // Pas grave : hijacker est reaffecte au prochain tour de boucle,
+            // et si on sort de la boucle juste apres, le test plus bas
+            // (hijacker && text_base != 0) rejette quand meme ce cas (text_base reste 0).
         } else {
             plugin_log("[PLT] Hijacker attempt %d/%d failed", attempt, kHijackerMaxAttempts);
         }
