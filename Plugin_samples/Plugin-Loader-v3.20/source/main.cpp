@@ -369,11 +369,40 @@ static void inject_into_game(pid_t pid, const char *title_id,
     plugin_log("[PLT] Process alive: %d/10 checks", alive);
 
     // ── 3. PLT Hook ───────────────────────────────────────────────────────
-    UniquePtr<Hijacker> hijacker = Hijacker::getHijacker(pid);
-    if (!hijacker) {
-        plugin_log("[PLT] First Hijacker attempt failed, retrying in 1s...");
-        sleep(1);
+    // Un quit+relaunch tres rapide peut livrer un Hijacker "valide" (pointeur
+    // non-null) alors que le mapping ELF du nouveau process n'est pas encore
+    // pret cote kernel (imagebase() == 0). Un seul retry a delai fixe ne
+    // garantit pas ca : on verifie ici l'etat reel (imagebase != 0) au lieu
+    // de deviner un delai, avec une boucle bornee (pas d'attente infinie en
+    // cas de vrai probleme).
+    constexpr int kHijackerMaxAttempts = 8;
+    constexpr useconds_t kHijackerRetryDelayUs = 500000; // 500ms
+    UniquePtr<Hijacker> hijacker;
+    uint64_t text_base = 0;
+
+    for (int attempt = 1; attempt <= kHijackerMaxAttempts; attempt++) {
         hijacker = Hijacker::getHijacker(pid);
+        if (hijacker) {
+            text_base = hijacker->getEboot()->imagebase();
+            if (text_base != 0) {
+                plugin_log("[PLT] Hijacker ready on attempt %d/%d - text_base: 0x%llx",
+                           attempt, kHijackerMaxAttempts, text_base);
+                break;
+            }
+            plugin_log("[PLT] Hijacker attempt %d/%d: imagebase still 0 (process not fully mapped yet)",
+                       attempt, kHijackerMaxAttempts);
+            hijacker.reset();
+        } else {
+            plugin_log("[PLT] Hijacker attempt %d/%d failed", attempt, kHijackerMaxAttempts);
+        }
+
+        if (!IsProcessRunning(pid)) {
+            plugin_log("[PLT] pid %d exited while waiting for Hijacker, aborting hook", pid);
+            break;
+        }
+
+        if (attempt < kHijackerMaxAttempts)
+            usleep(kHijackerRetryDelayUs);
     }
 
     int success_count = 0;
@@ -384,8 +413,7 @@ static void inject_into_game(pid_t pid, const char *title_id,
                title_id, is_ps4_bc ? "PS4 BC" : "PS5 natif",
                is_ps4_bc ? "renforcees (x2)" : "normales");
 
-    if (hijacker) {
-        uint64_t text_base = hijacker->getEboot()->imagebase();
+    if (hijacker && text_base != 0) {
         plugin_log("[PLT] Hijacker OK - text_base: 0x%llx", text_base);
 
         sceKernelPrepareToSuspendProcess(pid);
