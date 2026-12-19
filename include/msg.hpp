@@ -66,6 +66,12 @@ enum DaemonCommands : int {
   //Special Main daemon command for loading PS5Debug
   BREW_TOGGLE_PS5DEBUG = 0xDE8E6,
 
+  // Meme principe que BREW_TOGGLE_PS5DEBUG : lance un ELF embarque en
+  // standalone via elfldr_spawn, bascule un flag global_conf pour eviter
+  // un double-lancement.
+  BREW_TOGGLE_SHADOWMOUNT = 0xDE8E7,
+  BREW_TOGGLE_PLUGINLOADER = 0xDE8E8,
+
   //KILL MAIN DAEMOM
   BREW_KILL_DAEMON = 0xDEAD0001,
   BREW_FORCE_KILL_PID = 0xDEADCAFE,

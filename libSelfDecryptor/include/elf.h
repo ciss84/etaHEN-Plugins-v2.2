@@ -1,66 +1,36 @@
-#ifndef ELF_H
-#define ELF_H
-
+/* Just enough of <elf.h> for elf2fself.c on a machine that has none (macOS).
+   The layout is the ELF64 standard; the PT_SCE_* values are the PS5 SDK's. */
+#ifndef HARNESS_COMPAT_ELF_H
+#define HARNESS_COMPAT_ELF_H
 #include <stdint.h>
 
-#define EI_NIDENT   0x10
-#define PT_LOAD     0x01
-#define PT_NOTE     0x04
+typedef uint64_t Elf64_Addr;
+typedef uint64_t Elf64_Off;
+typedef uint16_t Elf64_Half;
+typedef uint32_t Elf64_Word;
+typedef uint64_t Elf64_Xword;
 
-typedef struct elf32_hdr {
-    unsigned char    e_ident[EI_NIDENT];
-    uint16_t         e_type;
-    uint16_t         e_machine;
-    uint32_t         e_version;
-    uint32_t         e_entry;  /* Entry point */
-    uint32_t         e_phoff;
-    uint32_t         e_shoff;
-    uint32_t         e_flags;
-    uint16_t         e_ehsize;
-    uint16_t         e_phentsize;
-    uint16_t         e_phnum;
-    uint16_t         e_shentsize;
-    uint16_t         e_shnum;
-    uint16_t         e_shstrndx;
-} Elf32_Ehdr;
-
-typedef struct elf64_hdr {
-    unsigned char	 e_ident[EI_NIDENT]; /* ELF "magic number" */
-    uint16_t         e_type;
-    uint16_t         e_machine;
-    uint32_t         e_version;
-    uint64_t         e_entry;            /* Entry point virtual address */
-    uint64_t         e_phoff;            /* Program header table file offset */
-    uint64_t         e_shoff;            /* Section header table file offset */
-    uint32_t         e_flags;
-    uint16_t         e_ehsize;
-    uint16_t         e_phentsize;
-    uint16_t         e_phnum;
-    uint16_t         e_shentsize;
-    uint16_t         e_shnum;
-    uint16_t         e_shstrndx;
+typedef struct {
+    unsigned char e_ident[16];
+    Elf64_Half e_type, e_machine;
+    Elf64_Word e_version;
+    Elf64_Addr e_entry;
+    Elf64_Off  e_phoff, e_shoff;
+    Elf64_Word e_flags;
+    Elf64_Half e_ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx;
 } Elf64_Ehdr;
 
-typedef struct elf32_phdr {
-    uint32_t         p_type;
-    uint32_t         p_offset;
-    uint32_t         p_vaddr;
-    uint32_t         p_paddr;
-    uint32_t         p_filesz;
-    uint32_t         p_memsz;
-    uint32_t         p_flags;
-    uint32_t         p_align;
-} Elf32_Phdr;
-
-typedef struct elf64_phdr {
-    uint32_t         p_type;
-    uint32_t         p_flags;
-    uint64_t         p_offset;      /* Segment file offset */
-    uint64_t         p_vaddr;       /* Segment virtual address */
-    uint64_t         p_paddr;       /* Segment physical address */
-    uint64_t         p_filesz;      /* Segment size in file */
-    uint64_t         p_memsz;       /* Segment size in memory */
-    uint64_t         p_align;       /* Segment alignment, file & memory */
+typedef struct {
+    Elf64_Word  p_type, p_flags;
+    Elf64_Off   p_offset;
+    Elf64_Addr  p_vaddr, p_paddr;
+    Elf64_Xword p_filesz, p_memsz, p_align;
 } Elf64_Phdr;
 
-#endif // ELF_H
+#define PT_LOAD             1
+#define PT_SCE_COMMENT      0x6FFFFF00
+#define PT_SCE_DYNLIBDATA   0x61000000
+#define PT_SCE_RELRO        0x61000010
+#define PT_SCE_VERSION      0x6FFFFF01
+
+#endif

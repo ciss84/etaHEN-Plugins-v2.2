@@ -1,4 +1,11 @@
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+#include <ps5/kernel.h>
 #include "../include/proc.h"
+#include "../include/syscalls.h"
 
 struct proc* find_proc_by_name(const char* proc_name)
 {
@@ -101,33 +108,44 @@ void list_proc_modules(struct proc* proc)
 }
 
 
-module_info_t* get_module_handle(pid_t pid, const char* module_name)
+module_info_t* get_module_info(pid_t pid, const char* module_name)
 {
     size_t num_handles = 0;
     syscall(SYS_dl_get_list, pid, NULL, 0, &num_handles);
-    
+
     if (num_handles)
     {
         uintptr_t* handles = (uintptr_t*) calloc(num_handles, sizeof(uintptr_t));
         syscall(SYS_dl_get_list, pid, handles, num_handles, &num_handles);
 
         module_info_t* mod_info = (module_info_t*) malloc(sizeof(module_info_t));
-        
-        for (int i = 0; i < num_handles; ++i)
+
+        for (size_t i = 0; i < num_handles; ++i)
         {
             bzero(mod_info, sizeof(module_info_t));
             syscall(SYS_dl_get_info_2, pid, 1, handles[i], mod_info);
             if (!strcmp(mod_info->filename, module_name))
             {
+                free(handles);
                 return mod_info;
             }
         }
-        
+
         free(handles);
         free(mod_info);
     }
 
     return NULL;
+}
+
+int get_module_handle(pid_t pid, const char* module_name)
+{
+    module_info_t* mod_info = get_module_info(pid, module_name);
+    if (!mod_info)
+        return -1;
+    int handle = (int)(uintptr_t)mod_info->handle;
+    free(mod_info);
+    return handle;
 }
 
 

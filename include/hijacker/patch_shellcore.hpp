@@ -84,6 +84,10 @@ static constexpr uint32_t SC_V1320 = 0x13200000;
 static constexpr uint32_t SC_V1340 = 0x13400000;
 static constexpr uint32_t SC_V1342 = 0x13420000;
 static constexpr uint32_t SC_V1360 = 0x13600000;
+// 14.xx
+static constexpr uint32_t SC_V1400 = 0x14000000;
+static constexpr uint32_t SC_V1410 = 0x14100000;
+static constexpr uint32_t SC_V1423 = 0x14230000;
 
 // ── Helpers internes ──────────────────────────────────────────────────────────
 
@@ -341,7 +345,7 @@ static const sc_patch_set sc_patch_table[] = {
         "55 48 89 e5 41 57 41 56 41 55 41 54 53 48 81 ec c8 01 00 00 4c 8b",
     },
     {
-        SC_V1270, SC_V1270,
+        SC_V1270, SC_V1320,
         "e8 ?? ?? ?? 01 85 c0 75 0d e8 ?? ?? ?? 01 85 c0 0f 84 17",
         "e8 ?? ?? e3 00 83 f8 01 0f 85",
         "55 48 89 e5 41 57 41 56 41 55 41 54 53 48 81 ec c8 01 00 00 4c 8b",
@@ -370,6 +374,16 @@ static const sc_patch_set sc_patch_table[] = {
         SC_V1360, SC_V1360,
         "e8 ?? ?? ?? 01 85 c0 75 0d e8 ?? ?? ?? 01 85 c0 0f 84 17",
         "e8 ?? ?? e3 00 83 f8 01 0f 85",
+        "55 48 89 e5 41 57 41 56 41 55 41 54 53 48 81 ec c8 01 00 00 4c 8b",
+    },
+    // 14.23 -- VERIFIE contre SceShellCore 14.23 reel
+    // pat1 : 1 match unique (text_offset 0x6db232)
+    // pat2 : 1 match unique (text_offset 0x6db248) -- byte 0xee specifique au 14.23
+    // pat3 : 23 matches (checker prologue identique aux autres FW)
+    {
+        SC_V1400, SC_V1423,
+        "e8 ?? ?? ?? 01 85 c0 75 0d e8 ?? ?? ?? 01 85 c0 0f 84 17",
+        "e8 ?? ?? ee 00 83 f8 01 0f 85",
         "55 48 89 e5 41 57 41 56 41 55 41 54 53 48 81 ec c8 01 00 00 4c 8b",
     },
 };
@@ -425,7 +439,7 @@ static const sc_newproc_pattern sc_newproc_table[] = {
         // (offset texte 0x6f5b60) et 13.60 (offset texte 0x6f6710), donc
         // l'intervalle est etendu jusqu'a 13.60 au lieu de retomber sur le
         // mode secours.
-        SC_V1200, SC_V1360,
+        SC_V1200, SC_V1423,
         "55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 18 49 89 fd bf 18 00 00 00 49 89 d6 49 89 f4 e8 ?? ?? ?? ??",
     },
 };

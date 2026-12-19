@@ -1,18 +1,16 @@
+/* Compatibility shim — onion/ucred.h replaced with local declarations */
 #pragma once
 
 #include <stdint.h>
-#include <unistd.h>
-#define _KERNEL
-#include <sys/ucred.h>
-#undef _KERNEL
-
+#include <sys/types.h>
 #include "proc.h"
 
-#define DEBUG_AUTHID 0x4800000000000006
-#define PTRACE_AUTHID    0x4800000000010003
-#define UCRED_AUTHID_KERNEL_OFFSET
+/* Opaque ucred — only used as a fixed-size buffer (0x200 bytes) in ucred.c */
+struct ucred {
+    uint8_t _data[0x200];
+};
 
-// uintptr_t get_current_ucred();
-void set_ucred_to_debugger();
-uint8_t* jailbreak_process(pid_t pid);
-void jail_process(pid_t pid, uint8_t* ucred);
+uintptr_t set_ucred_to_ptrace(void);
+void      set_ucred_to_debugger(void);
+uint8_t*  jailbreak_process(pid_t pid);
+void      jail_process(pid_t pid, uint8_t *old_ucred);
