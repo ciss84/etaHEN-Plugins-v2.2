@@ -363,11 +363,34 @@ static void inject_into_game(pid_t pid, const char *title_id,
     plugin_log("[PLT] Process alive: %d/10 checks", alive);
 
     // ── 3. PLT Hook ───────────────────────────────────────────────────────
-    UniquePtr<Hijacker> hijacker = Hijacker::getHijacker(pid);
-    if (!hijacker) {
-        plugin_log("[PLT] First Hijacker attempt failed, retrying in 1s...");
-        sleep(1);
+    // Meme fix que Plugin-Loader-v3.20 : un seul retry a delai fixe ne
+    // suffit pas toujours (le process peut ne pas etre pret cote kernel,
+    // imagebase() encore a 0), d'ou la boucle bornee ci-dessous.
+    constexpr int kHijackerMaxAttempts = 8;
+    constexpr useconds_t kHijackerRetryDelayUs = 500000; // 500ms
+    UniquePtr<Hijacker> hijacker;
+    uint64_t text_base = 0;
+
+    for (int attempt = 1; attempt <= kHijackerMaxAttempts; attempt++) {
         hijacker = Hijacker::getHijacker(pid);
+        if (hijacker) {
+            text_base = hijacker->getEboot()->imagebase();
+            if (text_base != 0) {
+                plugin_log("[PLT] Hijacker ready on attempt %d/%d - text_base: 0x%llx",
+                           attempt, kHijackerMaxAttempts, text_base);
+                break;
+            }
+            plugin_log("[PLT] Hijacker attempt %d/%d: imagebase still 0 (process not fully mapped yet)",
+                       attempt, kHijackerMaxAttempts);
+        } else {
+            plugin_log("[PLT] Hijacker attempt %d/%d failed", attempt, kHijackerMaxAttempts);
+        }
+        if (!IsProcessRunning(pid)) {
+            plugin_log("[PLT] pid %d exited while waiting for Hijacker, aborting hook", pid);
+            break;
+        }
+        if (attempt < kHijackerMaxAttempts)
+            usleep(kHijackerRetryDelayUs);
     }
 
     int success_count = 0;
@@ -378,8 +401,7 @@ static void inject_into_game(pid_t pid, const char *title_id,
                title_id, is_ps4_bc ? "PS4 BC" : "PS5 natif",
                is_ps4_bc ? "renforcees (x2)" : "normales");
 
-    if (hijacker) {
-        uint64_t text_base = hijacker->getEboot()->imagebase();
+    if (hijacker && text_base != 0) {
         plugin_log("[PLT] Hijacker OK - text_base: 0x%llx", text_base);
 
         sceKernelPrepareToSuspendProcess(pid);
