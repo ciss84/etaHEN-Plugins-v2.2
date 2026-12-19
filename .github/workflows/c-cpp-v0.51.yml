@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
 
-    - name: Download SDK v0.50
+    - name: Download SDK v0.51
       run: |
-        echo "SDK release: v0.50"
+        echo "SDK release: v0.51"
         curl -L "https://github.com/ps5-payload-dev/sdk/releases/download/v0.51/ps5-payload-sdk.zip" -o ps5-sdk.zip
         mkdir -p ${{ runner.tool_cache }}/ps5-payload-sdk
         unzip ps5-sdk.zip -d ${{ runner.tool_cache }}/ps5-payload-sdk
