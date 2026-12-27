@@ -34,5 +34,4 @@ libSelfDecryptor/CMakeFiles/SelfDecryptor.dir/source/selfpager.c.o: \
   /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/target/include/sys/time.h \
   /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/target/include/time.h \
   /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/target/include/ps5/kernel.h \
-  /home/runner/work/etaHEN-2.5/etaHEN-2.5/libSelfDecryptor/include/selfpager.h \
-  /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/target/include/ps5/klog.h
+  /home/runner/work/etaHEN-2.5/etaHEN-2.5/libSelfDecryptor/include/selfpager.h

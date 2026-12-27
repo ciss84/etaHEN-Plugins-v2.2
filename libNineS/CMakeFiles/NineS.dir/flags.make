@@ -4,7 +4,7 @@
 # compile C with /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang
 C_DEFINES = 
 
-C_INCLUDES = -I/home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/include -isystem /home/runner/work/etaHEN-2.5/etaHEN-2.5/include -isystem /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/.. -isystem /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../include
+C_INCLUDES = -I/home/runner/work/etaHEN-2.5/etaHEN-2.5/libonion_platform/include -I/home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/include -I/home/runner/work/etaHEN-2.5/etaHEN-2.5/libonion_proc/include -I/home/runner/work/etaHEN-2.5/etaHEN-2.5/libonion_elfldr/include -isystem /home/runner/work/etaHEN-2.5/etaHEN-2.5/include -isystem /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/.. -isystem /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../include
 
-C_FLAGS = --target=x86_64-sie-ps5 -march=znver2 -DPPR -DPS5 -DPS5_FW_VERSION=  -D_POSIX_SOURCE -D_POSIX_C_SOURCE=200112 -D__BSD_VISIBLE=1 -D__XSI_VISIBLE=500 -fno-builtin -nostdlib -Wall -fPIC -gfull -O3 -march=znver2 -Wall -Werror -std=gnu17 -fPIC
+C_FLAGS = -march=znver2  -D_POSIX_SOURCE -D_POSIX_C_SOURCE=200112 -D__BSD_VISIBLE=1 -D__XSI_VISIBLE=500 -fno-builtin -nostdlib -Wall -fPIC -gfull -O3 -march=znver2 -Wall -Werror -std=gnu17 -fPIC
 

@@ -47,9 +47,6 @@ cmake_force:
 #=============================================================================
 # Set environment variables for the build.
 
-# Prefix for USES_TERMINAL recipes under output sync.
-CMAKE_USES_TERMINAL_PREFIX =
-
 # The shell in which to execute make rules.
 SHELL = /bin/sh
 
@@ -74,7 +71,7 @@ CMAKE_BINARY_DIR = /home/runner/work/etaHEN-2.5/etaHEN-2.5
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake cache editor..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/local/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/local/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -84,7 +81,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/local/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/local/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -119,6 +116,7 @@ preinstall/fast:
 
 # clear depends
 depend:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -P /home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles/VerifyGlobs.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
@@ -208,6 +206,30 @@ source/sha1-x86.c.s:
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNidResolver/CMakeFiles/NidResolver.dir/build.make libNidResolver/CMakeFiles/NidResolver.dir/source/sha1-x86.c.s
 .PHONY : source/sha1-x86.c.s
 
+source/sha1_x86.o: source/sha1_x86.c.o
+.PHONY : source/sha1_x86.o
+
+# target to build an object file
+source/sha1_x86.c.o:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNidResolver/CMakeFiles/NidResolver.dir/build.make libNidResolver/CMakeFiles/NidResolver.dir/source/sha1_x86.c.o
+.PHONY : source/sha1_x86.c.o
+
+source/sha1_x86.i: source/sha1_x86.c.i
+.PHONY : source/sha1_x86.i
+
+# target to preprocess a source file
+source/sha1_x86.c.i:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNidResolver/CMakeFiles/NidResolver.dir/build.make libNidResolver/CMakeFiles/NidResolver.dir/source/sha1_x86.c.i
+.PHONY : source/sha1_x86.c.i
+
+source/sha1_x86.s: source/sha1_x86.c.s
+.PHONY : source/sha1_x86.s
+
+# target to generate assembly for a file
+source/sha1_x86.c.s:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNidResolver/CMakeFiles/NidResolver.dir/build.make libNidResolver/CMakeFiles/NidResolver.dir/source/sha1_x86.c.s
+.PHONY : source/sha1_x86.c.s
+
 source/sysmodules.o: source/sysmodules.c.o
 .PHONY : source/sysmodules.o
 
@@ -250,6 +272,9 @@ help:
 	@echo "... source/sha1-x86.o"
 	@echo "... source/sha1-x86.i"
 	@echo "... source/sha1-x86.s"
+	@echo "... source/sha1_x86.o"
+	@echo "... source/sha1_x86.i"
+	@echo "... source/sha1_x86.s"
 	@echo "... source/sysmodules.o"
 	@echo "... source/sysmodules.i"
 	@echo "... source/sysmodules.s"
@@ -264,6 +289,7 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -P /home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles/VerifyGlobs.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

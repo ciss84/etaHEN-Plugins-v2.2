@@ -3,8 +3,6 @@ file(REMOVE_RECURSE
   "../lib/libelfldr.pdb"
   "CMakeFiles/elfldr.dir/src/elfldr.c.o"
   "CMakeFiles/elfldr.dir/src/elfldr.c.o.d"
-  "CMakeFiles/elfldr.dir/src/pt.c.o"
-  "CMakeFiles/elfldr.dir/src/pt.c.o.d"
 )
 
 # Per-language clean rules from dependency scanning.

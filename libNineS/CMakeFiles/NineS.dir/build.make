@@ -43,9 +43,6 @@ cmake_force:
 #=============================================================================
 # Set environment variables for the build.
 
-# Prefix for USES_TERMINAL recipes under output sync.
-CMAKE_USES_TERMINAL_PREFIX =
-
 # The shell in which to execute make rules.
 SHELL = /bin/sh
 
@@ -78,24 +75,10 @@ include libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/codegen:
 .PHONY : libNineS/CMakeFiles/NineS.dir/codegen
 
-libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
-libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o: libNineS/src/elfldr.c
-libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o -MF CMakeFiles/NineS.dir/src/elfldr.c.o.d -o CMakeFiles/NineS.dir/src/elfldr.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/elfldr.c
-
-libNineS/CMakeFiles/NineS.dir/src/elfldr.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/NineS.dir/src/elfldr.c.i"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/elfldr.c > CMakeFiles/NineS.dir/src/elfldr.c.i
-
-libNineS/CMakeFiles/NineS.dir/src/elfldr.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/NineS.dir/src/elfldr.c.s"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/elfldr.c -o CMakeFiles/NineS.dir/src/elfldr.c.s
-
 libNineS/CMakeFiles/NineS.dir/src/injector.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/src/injector.c.o: libNineS/src/injector.c
 libNineS/CMakeFiles/NineS.dir/src/injector.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object libNineS/CMakeFiles/NineS.dir/src/injector.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object libNineS/CMakeFiles/NineS.dir/src/injector.c.o"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/injector.c.o -MF CMakeFiles/NineS.dir/src/injector.c.o.d -o CMakeFiles/NineS.dir/src/injector.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/injector.c
 
 libNineS/CMakeFiles/NineS.dir/src/injector.c.i: cmake_force
@@ -109,7 +92,7 @@ libNineS/CMakeFiles/NineS.dir/src/injector.c.s: cmake_force
 libNineS/CMakeFiles/NineS.dir/src/main.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/src/main.c.o: libNineS/src/main.c
 libNineS/CMakeFiles/NineS.dir/src/main.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object libNineS/CMakeFiles/NineS.dir/src/main.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object libNineS/CMakeFiles/NineS.dir/src/main.c.o"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/main.c.o -MF CMakeFiles/NineS.dir/src/main.c.o.d -o CMakeFiles/NineS.dir/src/main.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/main.c
 
 libNineS/CMakeFiles/NineS.dir/src/main.c.i: cmake_force
@@ -123,7 +106,7 @@ libNineS/CMakeFiles/NineS.dir/src/main.c.s: cmake_force
 libNineS/CMakeFiles/NineS.dir/src/notify.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/src/notify.c.o: libNineS/src/notify.c
 libNineS/CMakeFiles/NineS.dir/src/notify.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object libNineS/CMakeFiles/NineS.dir/src/notify.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object libNineS/CMakeFiles/NineS.dir/src/notify.c.o"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/notify.c.o -MF CMakeFiles/NineS.dir/src/notify.c.o.d -o CMakeFiles/NineS.dir/src/notify.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/notify.c
 
 libNineS/CMakeFiles/NineS.dir/src/notify.c.i: cmake_force
@@ -133,6 +116,20 @@ libNineS/CMakeFiles/NineS.dir/src/notify.c.i: cmake_force
 libNineS/CMakeFiles/NineS.dir/src/notify.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/NineS.dir/src/notify.c.s"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/notify.c -o CMakeFiles/NineS.dir/src/notify.c.s
+
+libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
+libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/src/pt.c
+libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object libNineS/CMakeFiles/NineS.dir/src/pt.c.o"
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/pt.c.o -MF CMakeFiles/NineS.dir/src/pt.c.o.d -o CMakeFiles/NineS.dir/src/pt.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c
+
+libNineS/CMakeFiles/NineS.dir/src/pt.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/NineS.dir/src/pt.c.i"
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c > CMakeFiles/NineS.dir/src/pt.c.i
+
+libNineS/CMakeFiles/NineS.dir/src/pt.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/NineS.dir/src/pt.c.s"
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c -o CMakeFiles/NineS.dir/src/pt.c.s
 
 libNineS/CMakeFiles/NineS.dir/src/proc.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/src/proc.c.o: libNineS/src/proc.c
@@ -148,24 +145,10 @@ libNineS/CMakeFiles/NineS.dir/src/proc.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/NineS.dir/src/proc.c.s"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/proc.c -o CMakeFiles/NineS.dir/src/proc.c.s
 
-libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
-libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/src/pt.c
-libNineS/CMakeFiles/NineS.dir/src/pt.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object libNineS/CMakeFiles/NineS.dir/src/pt.c.o"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/pt.c.o -MF CMakeFiles/NineS.dir/src/pt.c.o.d -o CMakeFiles/NineS.dir/src/pt.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c
-
-libNineS/CMakeFiles/NineS.dir/src/pt.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/NineS.dir/src/pt.c.i"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c > CMakeFiles/NineS.dir/src/pt.c.i
-
-libNineS/CMakeFiles/NineS.dir/src/pt.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/NineS.dir/src/pt.c.s"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/pt.c -o CMakeFiles/NineS.dir/src/pt.c.s
-
 libNineS/CMakeFiles/NineS.dir/src/ucred.c.o: libNineS/CMakeFiles/NineS.dir/flags.make
 libNineS/CMakeFiles/NineS.dir/src/ucred.c.o: libNineS/src/ucred.c
 libNineS/CMakeFiles/NineS.dir/src/ucred.c.o: libNineS/CMakeFiles/NineS.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object libNineS/CMakeFiles/NineS.dir/src/ucred.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object libNineS/CMakeFiles/NineS.dir/src/ucred.c.o"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libNineS/CMakeFiles/NineS.dir/src/ucred.c.o -MF CMakeFiles/NineS.dir/src/ucred.c.o.d -o CMakeFiles/NineS.dir/src/ucred.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS/src/ucred.c
 
 libNineS/CMakeFiles/NineS.dir/src/ucred.c.i: cmake_force
@@ -178,27 +161,25 @@ libNineS/CMakeFiles/NineS.dir/src/ucred.c.s: cmake_force
 
 # Object files for target NineS
 NineS_OBJECTS = \
-"CMakeFiles/NineS.dir/src/elfldr.c.o" \
 "CMakeFiles/NineS.dir/src/injector.c.o" \
 "CMakeFiles/NineS.dir/src/main.c.o" \
 "CMakeFiles/NineS.dir/src/notify.c.o" \
-"CMakeFiles/NineS.dir/src/proc.c.o" \
 "CMakeFiles/NineS.dir/src/pt.c.o" \
+"CMakeFiles/NineS.dir/src/proc.c.o" \
 "CMakeFiles/NineS.dir/src/ucred.c.o"
 
 # External object files for target NineS
 NineS_EXTERNAL_OBJECTS =
 
-lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/injector.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/main.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/notify.c.o
-lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/proc.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/pt.c.o
+lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/proc.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/src/ucred.c.o
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/build.make
 lib/libNineS.a: libNineS/CMakeFiles/NineS.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Linking C static library ../lib/libNineS.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Linking C static library ../lib/libNineS.a"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && $(CMAKE_COMMAND) -P CMakeFiles/NineS.dir/cmake_clean_target.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libNineS && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/NineS.dir/link.txt --verbose=$(VERBOSE)
 

@@ -1,8 +1,6 @@
 file(REMOVE_RECURSE
   "../lib/libNineS.a"
   "../lib/libNineS.pdb"
-  "CMakeFiles/NineS.dir/src/elfldr.c.o"
-  "CMakeFiles/NineS.dir/src/elfldr.c.o.d"
   "CMakeFiles/NineS.dir/src/injector.c.o"
   "CMakeFiles/NineS.dir/src/injector.c.o.d"
   "CMakeFiles/NineS.dir/src/main.c.o"

@@ -47,9 +47,6 @@ cmake_force:
 #=============================================================================
 # Set environment variables for the build.
 
-# Prefix for USES_TERMINAL recipes under output sync.
-CMAKE_USES_TERMINAL_PREFIX =
-
 # The shell in which to execute make rules.
 SHELL = /bin/sh
 
@@ -74,7 +71,7 @@ CMAKE_BINARY_DIR = /home/runner/work/etaHEN-2.5/etaHEN-2.5
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake cache editor..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/local/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/local/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -84,7 +81,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/local/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/local/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -119,6 +116,7 @@ preinstall/fast:
 
 # clear depends
 depend:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -P /home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles/VerifyGlobs.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
@@ -135,30 +133,6 @@ NineS: libNineS/CMakeFiles/NineS.dir/rule
 NineS/fast:
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNineS/CMakeFiles/NineS.dir/build.make libNineS/CMakeFiles/NineS.dir/build
 .PHONY : NineS/fast
-
-src/elfldr.o: src/elfldr.c.o
-.PHONY : src/elfldr.o
-
-# target to build an object file
-src/elfldr.c.o:
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNineS/CMakeFiles/NineS.dir/build.make libNineS/CMakeFiles/NineS.dir/src/elfldr.c.o
-.PHONY : src/elfldr.c.o
-
-src/elfldr.i: src/elfldr.c.i
-.PHONY : src/elfldr.i
-
-# target to preprocess a source file
-src/elfldr.c.i:
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNineS/CMakeFiles/NineS.dir/build.make libNineS/CMakeFiles/NineS.dir/src/elfldr.c.i
-.PHONY : src/elfldr.c.i
-
-src/elfldr.s: src/elfldr.c.s
-.PHONY : src/elfldr.s
-
-# target to generate assembly for a file
-src/elfldr.c.s:
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(MAKE) $(MAKESILENT) -f libNineS/CMakeFiles/NineS.dir/build.make libNineS/CMakeFiles/NineS.dir/src/elfldr.c.s
-.PHONY : src/elfldr.c.s
 
 src/injector.o: src/injector.c.o
 .PHONY : src/injector.o
@@ -313,9 +287,6 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... NineS"
-	@echo "... src/elfldr.o"
-	@echo "... src/elfldr.i"
-	@echo "... src/elfldr.s"
 	@echo "... src/injector.o"
 	@echo "... src/injector.i"
 	@echo "... src/injector.s"
@@ -345,6 +316,7 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -P /home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles/VerifyGlobs.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

@@ -43,9 +43,6 @@ cmake_force:
 #=============================================================================
 # Set environment variables for the build.
 
-# Prefix for USES_TERMINAL recipes under output sync.
-CMAKE_USES_TERMINAL_PREFIX =
-
 # The shell in which to execute make rules.
 SHELL = /bin/sh
 
@@ -92,33 +89,17 @@ libelfldr/CMakeFiles/elfldr.dir/src/elfldr.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/elfldr.dir/src/elfldr.c.s"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr/src/elfldr.c -o CMakeFiles/elfldr.dir/src/elfldr.c.s
 
-libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o: libelfldr/CMakeFiles/elfldr.dir/flags.make
-libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o: libelfldr/src/pt.c
-libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o: libelfldr/CMakeFiles/elfldr.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o -MF CMakeFiles/elfldr.dir/src/pt.c.o.d -o CMakeFiles/elfldr.dir/src/pt.c.o -c /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr/src/pt.c
-
-libelfldr/CMakeFiles/elfldr.dir/src/pt.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/elfldr.dir/src/pt.c.i"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr/src/pt.c > CMakeFiles/elfldr.dir/src/pt.c.i
-
-libelfldr/CMakeFiles/elfldr.dir/src/pt.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/elfldr.dir/src/pt.c.s"
-	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && /opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/bin/prospero-clang --sysroot=/opt/hostedtoolcache/ps5-payload-sdk/ps5-payload-sdk/toolchain/../target $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr/src/pt.c -o CMakeFiles/elfldr.dir/src/pt.c.s
-
 # Object files for target elfldr
 elfldr_OBJECTS = \
-"CMakeFiles/elfldr.dir/src/elfldr.c.o" \
-"CMakeFiles/elfldr.dir/src/pt.c.o"
+"CMakeFiles/elfldr.dir/src/elfldr.c.o"
 
 # External object files for target elfldr
 elfldr_EXTERNAL_OBJECTS =
 
 lib/libelfldr.a: libelfldr/CMakeFiles/elfldr.dir/src/elfldr.c.o
-lib/libelfldr.a: libelfldr/CMakeFiles/elfldr.dir/src/pt.c.o
 lib/libelfldr.a: libelfldr/CMakeFiles/elfldr.dir/build.make
 lib/libelfldr.a: libelfldr/CMakeFiles/elfldr.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking C static library ../lib/libelfldr.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/etaHEN-2.5/etaHEN-2.5/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C static library ../lib/libelfldr.a"
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && $(CMAKE_COMMAND) -P CMakeFiles/elfldr.dir/cmake_clean_target.cmake
 	cd /home/runner/work/etaHEN-2.5/etaHEN-2.5/libelfldr && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/elfldr.dir/link.txt --verbose=$(VERBOSE)
 
