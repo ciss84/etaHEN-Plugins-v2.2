@@ -26,13 +26,11 @@ static constexpr uintptr_t UCRED_OFFSET = 0x40;
 static uintptr_t getCurrentProc() {
 
 	const pid_t pid = getpid();
-	const size_t allprocOff = offsets::allproc();
-	if (allprocOff == static_cast<size_t>(-1)) {
-		// firmware absent de la table offsets.cpp : ne pas lire a kernel_base - 1
-		puts("getCurrentProc: firmware non supporte (allproc) - abandon");
-		return 0;
-	}
-	uintptr_t proc = kread<uintptr_t>(kernel_base + allprocOff);
+	// Utilise KERNEL_ADDRESS_ALLPROC (fourni nativement par le SDK, deja
+	// resolu en absolu, toutes firmwares confondues) au lieu de
+	// kernel_base + offsets::allproc() qui dependait de la table figee
+	// par firmware dans offsets.cpp (plafonnait a 14.23/14.42 selon FW).
+	uintptr_t proc = kread<uintptr_t>(static_cast<uintptr_t>(KERNEL_ADDRESS_ALLPROC));
 	while (proc != 0) {
 		int cid = kread<int>(proc + PID_OFFSET);
 		if (cid == pid) {

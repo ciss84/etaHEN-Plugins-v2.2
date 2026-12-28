@@ -196,7 +196,9 @@ class KProc : public KernelObject<KProc, PROC_SIZE> {
 };
 
 inline KIterator<KProc> getAllProcs() {
-	return {kernel_base + offsets::allproc()};
+	// KERNEL_ADDRESS_ALLPROC (SDK, absolu, toutes firmwares) au lieu de
+	// kernel_base + offsets::allproc() (table figee par firmware).
+	return {static_cast<uintptr_t>(KERNEL_ADDRESS_ALLPROC)};
 }
 
 UniquePtr<KProc> getProc(int pid);

@@ -137,7 +137,9 @@ static int init() {
     case 0x740:
     case 0x760:
     case 0x761:
-        pagertab_addr = KERNEL_ADDRESS_DATA_BASE + 0xE31180;
+        // Etait 0xE31180 (faux) : corrige en 0xE41180, confirme par
+        // etaHEN-Plugins-v2.2 ET etaHEN-NG, qui sont d'accord sur cette valeur.
+        pagertab_addr = KERNEL_ADDRESS_DATA_BASE + 0xE41180;
         break;
 
     case 0x800:
@@ -193,13 +195,33 @@ static int init() {
       pagertab_addr = KERNEL_ADDRESS_DATA_BASE + 0xE03910;
       break;
       
-    // 14.00 / 14.10 / 14.23
+    // 14.00 / 14.10 / 14.23 -- BUG CORRIGE : "case 0x0E17" etait une faute de
+    // frappe pour 0x1423 (14.23 masque fwver = fw>>16 = 0x1423, PAS 0x0e17).
+    // Consequence : decrypt_self/mmap_self echouait avec ENOSYS sur TOUT
+    // firmware 14.23 (aucun SELF ne pouvait etre dechiffre).
+    // 14.20/14.22 remis : la table D'ORIGINE (avant ce fix) groupait deja
+    // 14.00/14.10/14.23 sous la MEME valeur -- 14.20/14.22 tombent entre 14.10
+    // et 14.23, deja consideres identiques par l'auteur original, donc on
+    // comble le trou dans une plage deja jugee stable (pas une nouvelle
+    // valeur inventee).
+    // 14.40/14.42 ajoutes aussi (avant: AUCUN case, tombait sur ENOSYS) --
+    // NIVEAU DE CONFIANCE PLUS FAIBLE que 14.20/14.22 : ici on sort de la
+    // plage deja etablie par l'auteur original. Justifie par kstuff-ng qui
+    // montre sysentvec/sysentvec_ps4 IDENTIQUES sur tout 14.00->14.42 (aucune
+    // re-disposition memoire noyau detectee dans cette gamme), mais le champ
+    // pagertab lui-meme n'existe pas dans kstuff-ng donc pas de verification
+    // directe. Si ca plante au chargement SELF sur 14.40/14.42 precisement,
+    // c'est le premier endroit a suspecter.
     case 0x1400:
     case 0x1410:
-    case 0x0E17:
+    case 0x1420:
+    case 0x1422:
+    case 0x1423:
+    case 0x1440:
+    case 0x1442:
         pagertab_addr = KERNEL_ADDRESS_DATA_BASE + 0xE13E00;
         break;
-             
+
     default:
         return ENOSYS;
     }

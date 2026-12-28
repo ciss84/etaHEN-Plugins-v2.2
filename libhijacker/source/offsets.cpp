@@ -86,7 +86,18 @@ static constexpr uint32_t V1360 = 0x13600000;
 // console par l'auteur de cet ajout.
 static constexpr uint32_t V1400 = 0x14000000;
 static constexpr uint32_t V1410 = 0x14100000;
+static constexpr uint32_t V1420 = 0x14200000;
+static constexpr uint32_t V1422 = 0x14220000;
 static constexpr uint32_t V1423 = 0x14230000;
+// 14.40 / 14.42 : allproc confirme identique a 14.00-14.23 via kstuff-ng
+// (src/core/offsets/14_40.h et 14_42.h : DEF(allproc, 0x28d9ea0) aussi).
+// Les 8 autres fonctions de ce fichier (security_flags, qa_flags,
+// utoken_flags, root_vnode, text_base_delta, bus_data_devices,
+// vmspace_p_root, vmspace_vm_pmap) ne sont PAS dans kstuff-ng : pas de
+// confirmation, donc PAS etendues ici -> restent "Unsupported firmware"
+// sur 14.40/14.42 tant qu'elles ne sont pas verifiees.
+static constexpr uint32_t V1440 = 0x14400000;
+static constexpr uint32_t V1442 = 0x14420000;
 
 
 
@@ -164,8 +175,11 @@ namespace offsets {
             case V1360:
                 allprocOffset = 0x28C9E80;
                 break;
-            // 14.00 / 14.10
-            case V1400: case V1410: case V1423:
+            // 14.00 / 14.10 / 14.20 / 14.22 / 14.23 / 14.40 / 14.42
+            // (allproc verifie identique sur toute cette plage via les
+            // tables kstuff-ng 14_00.h..14_42.h : DEF(allproc, 0x28d9ea0))
+            case V1400: case V1410: case V1420: case V1422: case V1423:
+            case V1440: case V1442:
                 allprocOffset = 0x28D9EA0;
                 break;
             default:
